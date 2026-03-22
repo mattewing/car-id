@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<!-- saved from url=(0115)file:///Users/mattewing/Library/Messages/Attachments/74/04/18CA8F9B-BE05-40FA-938B-38A9530FC95E/car-identifier.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car I.D</title>
+  <!-- PWA -->
+  <link rel="manifest" href="file:///Users/mattewing/Library/Messages/Attachments/74/04/18CA8F9B-BE05-40FA-938B-38A9530FC95E/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Car I.D">
+  <link rel="apple-touch-icon" href="file:///Users/mattewing/Library/Messages/Attachments/74/04/18CA8F9B-BE05-40FA-938B-38A9530FC95E/icon-180.png">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link href="./car-id_files/css2" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #08090c; --surface: #0f1117; --surface2: #161923; --surface3: #1c2030;
+      --border: #1e2235; --border-glow: #2d3555;
+      --accent: #6366f1; --accent2: #8b5cf6; --accent3: #a78bfa;
+      --cyan: #22d3ee; --green: #10b981; --yellow: #f59e0b; --red: #ef4444;
+      --text: #eef0f6; --text2: #c4c8d8; --muted: #5c6380; --radius: 14px;
+    }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow: hidden; }
+    body::before { content:''; position:fixed; inset:0; background-image: linear-gradient(rgba(99,102,241,0.03) 1px,transparent 1px), linear-gradient(90deg,rgba(99,102,241,0.03) 1px,transparent 1px); background-size:60px 60px; pointer-events:none; z-index:0; }
+    body::after { content:''; position:fixed; top:-40%; left:-20%; width:80%; height:80%; background:radial-gradient(ellipse,rgba(99,102,241,0.06) 0%,transparent 70%); pointer-events:none; z-index:0; animation:bgFloat 20s ease-in-out infinite alternate; }
+    @keyframes bgFloat { 0%{transform:translate(0,0) scale(1)} 100%{transform:translate(10%,15%) scale(1.1)} }
+
+    /* ── Header ── */
+    header { position:relative; z-index:10; display:flex; align-items:center; gap:14px; padding:16px 28px; background:rgba(15,17,23,0.8); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); }
+    .logo-wrap { position:relative; width:40px; height:40px; }
+    .logo-wrap .logo-glow { position:absolute; inset:-4px; background:linear-gradient(135deg,var(--accent),var(--cyan)); border-radius:14px; opacity:0.4; filter:blur(8px); animation:logoGlow 3s ease-in-out infinite alternate; }
+    @keyframes logoGlow { 0%{opacity:0.3} 100%{opacity:0.6} }
+    .logo { position:relative; width:40px; height:40px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:12px; display:flex; align-items:center; justify-content:center; box-shadow:0 0 20px rgba(99,102,241,0.3); overflow:hidden; }
+    .logo svg { width: 26px; height: 26px; }
+    header h1 { font-size:22px; font-weight:800; letter-spacing:-0.5px; background:linear-gradient(135deg,var(--text),var(--accent3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .header-divider { width:1px; height:24px; background:var(--border); margin:0 4px; }
+    .tab-bar { display:flex; gap:2px; margin-left:auto; background:var(--surface); border-radius:10px; padding:3px; }
+    .tab { padding:8px 18px; border-radius:8px; border:none; background:transparent; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; font-family:inherit; }
+    .tab.active { background:var(--accent); color:#fff; box-shadow:0 2px 12px rgba(99,102,241,0.4); }
+    .tab:hover:not(.active) { color:var(--text); }
+    .api-status { display:flex; align-items:center; gap:7px; margin-left:14px; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid var(--border); background:var(--surface2); transition:all .25s; font-family:inherit; }
+    .api-status:hover { border-color:var(--accent); box-shadow:0 0 12px rgba(99,102,241,0.15); }
+    .api-dot { width:8px; height:8px; border-radius:50%; }
+    .api-dot.connected { background:var(--green); box-shadow:0 0 8px rgba(16,185,129,0.5); }
+    .api-dot.disconnected { background:var(--red); box-shadow:0 0 8px rgba(239,68,68,0.5); }
+
+    /* ── Layout ── */
+    .main { position:relative; z-index:1; display:flex; height:calc(100vh - 73px); overflow:hidden; }
+    .panel-left { width:480px; flex-shrink:0; border-right:1px solid var(--border); display:flex; flex-direction:column; overflow-y:auto; background:rgba(15,17,23,0.5); backdrop-filter:blur(12px); }
+    .panel-right { flex:1; display:flex; flex-direction:column; overflow-y:auto; background:rgba(8,9,12,0.6); }
+
+    /* ── API Setup Modal ── */
+    .api-setup { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.75); display:flex; align-items:center; justify-content:center; backdrop-filter:blur(12px); }
+    .api-setup-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:36px; width:440px; max-width:90vw; box-shadow:0 24px 80px rgba(0,0,0,0.6),0 0 40px rgba(99,102,241,0.1); }
+    .api-setup-card h2 { font-size:20px; font-weight:800; margin-bottom:8px; background:linear-gradient(135deg,var(--text),var(--accent3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .api-setup-card .desc { font-size:13px; color:var(--muted); margin-bottom:22px; line-height:1.6; }
+    .api-setup-card label { font-size:12px; font-weight:700; color:var(--muted); display:block; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px; }
+    .api-input-row { display:flex; gap:10px; }
+    .api-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:14px; padding:11px 14px; outline:none; font-family:'SF Mono','Fira Code',monospace; transition:border-color .2s,box-shadow .2s; }
+    .api-input:focus { border-color:var(--accent); box-shadow:0 0 16px rgba(99,102,241,0.15); }
+    .api-connect-btn { padding:11px 24px; border:none; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .2s; box-shadow:0 4px 16px rgba(99,102,241,0.3); }
+    .api-connect-btn:hover { box-shadow:0 4px 24px rgba(99,102,241,0.5); transform:translateY(-1px); }
+    .api-connect-btn:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+    .api-error { color:var(--red); font-size:12px; margin-top:12px; display:none; }
+    .api-hint { font-size:11px; color:var(--muted); margin-top:14px; line-height:1.5; }
+    .api-hint a { color:var(--accent3); text-decoration:none; }
+
+    /* ── Upload ── */
+    .upload-section { padding:24px; }
+    .upload-zone { border:2px dashed var(--border); border-radius:var(--radius); padding:36px 24px; text-align:center; cursor:pointer; transition:all .3s; position:relative; background:linear-gradient(135deg,rgba(99,102,241,0.03),rgba(34,211,238,0.02)); }
+    .upload-zone:hover,.upload-zone.drag-over { border-color:var(--accent); background:linear-gradient(135deg,rgba(99,102,241,0.08),rgba(34,211,238,0.04)); box-shadow:0 0 30px rgba(99,102,241,0.08); }
+    .upload-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+    .upload-icon { width:56px; height:56px; margin:0 auto 14px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 8px 24px rgba(99,102,241,0.25); }
+    .upload-zone h3 { font-size:16px; font-weight:700; margin-bottom:6px; }
+    .upload-zone p { font-size:13px; color:var(--muted); }
+    .upload-zone .hint { font-size:11px; color:var(--muted); margin-top:10px; opacity:0.6; }
+    .img-preview { position:relative; border-radius:var(--radius); overflow:hidden; background:#000; }
+    .img-preview img { width:100%; max-height:280px; object-fit:contain; display:block; }
+    .img-preview .remove-btn { position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.6); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.1); color:#fff; width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+    .img-preview .remove-btn:hover { background:rgba(239,68,68,0.7); border-color:transparent; }
+
+    /* ── Identify btn ── */
+    .identify-btn { margin:0 24px 20px; padding:14px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .25s; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 20px rgba(99,102,241,0.3); position:relative; overflow:hidden; }
+    .identify-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,transparent,rgba(255,255,255,0.1),transparent); transform:translateX(-100%); transition:transform .5s; }
+    .identify-btn:hover::before { transform:translateX(100%); }
+    .identify-btn:hover { box-shadow:0 6px 30px rgba(99,102,241,0.45); transform:translateY(-1px); }
+    .identify-btn:disabled { opacity:0.35; cursor:not-allowed; transform:none; box-shadow:none; }
+
+    /* ── Radar Scanner ── */
+    .radar-section { padding:0 24px 24px; }
+    .radar-card { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:32px 24px; text-align:center; overflow:hidden; }
+    .radar-container { width:180px; height:180px; margin:0 auto 20px; position:relative; }
+    .radar-bg {
+      position:absolute; inset:0; border-radius:50%;
+      border:1px solid rgba(99,102,241,0.15);
+      background:radial-gradient(circle, rgba(99,102,241,0.03) 0%, transparent 70%);
+    }
+    .radar-ring { position:absolute; border-radius:50%; border:1px solid rgba(99,102,241,0.1); }
+    .radar-ring-1 { inset:20%; }
+    .radar-ring-2 { inset:40%; }
+    .radar-crosshair-h { position:absolute; top:50%; left:10%; right:10%; height:1px; background:rgba(99,102,241,0.1); }
+    .radar-crosshair-v { position:absolute; left:50%; top:10%; bottom:10%; width:1px; background:rgba(99,102,241,0.1); }
+    .radar-sweep {
+      position:absolute; inset:0; border-radius:50%; overflow:hidden;
+      animation:radarSpin 2s linear infinite;
+    }
+    .radar-sweep::before {
+      content:''; position:absolute;
+      top:0; left:50%; width:50%; height:50%;
+      transform-origin:bottom left;
+      background:conic-gradient(from 0deg, transparent, rgba(99,102,241,0.4));
+    }
+    @keyframes radarSpin { to { transform:rotate(360deg); } }
+    .radar-dot { position:absolute; width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan); }
+    .radar-dot-1 { top:30%; left:55%; animation:radarBlink 2s ease 0s infinite; }
+    .radar-dot-2 { top:60%; left:35%; animation:radarBlink 2s ease 0.7s infinite; }
+    .radar-dot-3 { top:40%; left:70%; animation:radarBlink 2s ease 1.3s infinite; }
+    .radar-dot-4 { top:25%; left:40%; animation:radarBlink 2s ease 0.4s infinite; }
+    @keyframes radarBlink { 0%,100%{opacity:0;transform:scale(0.5)} 50%{opacity:1;transform:scale(1)} }
+    .radar-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 16px var(--accent); animation:radarPulse 1.5s ease infinite; }
+    @keyframes radarPulse { 0%,100%{box-shadow:0 0 16px var(--accent)} 50%{box-shadow:0 0 30px var(--accent),0 0 60px rgba(99,102,241,0.2)} }
+    .radar-label { font-size:15px; font-weight:700; }
+    .radar-sublabel { font-size:13px; color:var(--muted); margin-top:6px; }
+    .scan-bar { margin-top:18px; height:3px; background:var(--border); border-radius:2px; overflow:hidden; }
+    .scan-bar .fill { height:100%; width:30%; background:linear-gradient(90deg,var(--accent),var(--cyan)); border-radius:2px; animation:scanMove 1.5s ease-in-out infinite; }
+    @keyframes scanMove { 0%{transform:translateX(-100%);width:30%} 50%{width:60%} 100%{transform:translateX(400%);width:30%} }
+
+    /* ── Result ── */
+    .result-section { padding:0 24px 24px; }
+    .result-card { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; animation:slideUp .4s ease; }
+    @keyframes slideUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    .result-header { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; background:linear-gradient(135deg,rgba(99,102,241,0.05),transparent); }
+    .result-header .label { font-size:13px; font-weight:700; color:var(--text2); }
+    .confidence-badge { margin-left:auto; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700; }
+    .confidence-high { background:rgba(16,185,129,0.15); color:var(--green); border:1px solid rgba(16,185,129,0.2); }
+    .confidence-med { background:rgba(245,158,11,0.15); color:var(--yellow); border:1px solid rgba(245,158,11,0.2); }
+    .result-body { padding:18px; }
+    .car-make { font-size:24px; font-weight:800; letter-spacing:-0.5px; background:linear-gradient(135deg,var(--text),var(--accent3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .car-model { font-size:14px; color:var(--muted); margin-top:3px; font-weight:500; }
+    .spec-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+    .spec-item { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; transition:border-color .2s; }
+    .spec-item:hover { border-color:var(--border-glow); }
+    .spec-label { font-size:10px; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); margin-bottom:4px; font-weight:700; }
+    .spec-value { font-size:14px; font-weight:700; color:var(--text); }
+    .notable-features { margin-top:14px; padding:14px; background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+    .notable-features .feat-text { font-size:13px; line-height:1.6; color:var(--text2); }
+
+    /* ── Facts panel (right side) ── */
+    .facts-panel { padding:28px; animation:slideUp .5s ease; }
+    .facts-header { display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+    .facts-header h2 { font-size:18px; font-weight:800; }
+    .facts-header .badge { padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; background:rgba(34,211,238,0.1); color:var(--cyan); border:1px solid rgba(34,211,238,0.15); }
+    .fact-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .fact-card { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:16px; transition:all .2s; }
+    .fact-card:hover { border-color:var(--border-glow); transform:translateY(-1px); }
+    .fact-card.full-width { grid-column:1/-1; }
+    .fact-icon { font-size:20px; margin-bottom:8px; }
+    .fact-label { font-size:10px; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); font-weight:700; margin-bottom:4px; }
+    .fact-value { font-size:15px; font-weight:700; color:var(--text); }
+    .fact-value.highlight { background:linear-gradient(135deg,var(--cyan),var(--accent3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .fact-desc { font-size:12px; color:var(--text2); line-height:1.5; margin-top:6px; }
+
+    .rarity-bar { margin-top:8px; height:6px; background:var(--surface); border-radius:3px; overflow:hidden; }
+    .rarity-bar .fill { height:100%; border-radius:3px; transition:width 1s ease; }
+    .rarity-common { background:var(--green); }
+    .rarity-uncommon { background:var(--yellow); }
+    .rarity-rare { background:linear-gradient(90deg,var(--accent),var(--cyan)); }
+
+    /* ── Error ── */
+    .error-card { background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2); border-radius:var(--radius); padding:18px; animation:slideUp .3s ease; }
+    .error-card h4 { color:var(--red); font-size:14px; font-weight:700; margin-bottom:6px; }
+    .error-card p { color:var(--muted); font-size:13px; line-height:1.5; }
+
+    /* ── Form ── */
+    .form-section { padding:28px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; }
+    .save-btn { width:100%; padding:14px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--green),#059669); color:#fff; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .25s; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 20px rgba(16,185,129,0.25); }
+    .save-btn:hover { box-shadow:0 6px 30px rgba(16,185,129,0.4); transform:translateY(-1px); }
+    .save-btn:disabled { opacity:0.3; cursor:not-allowed; transform:none; box-shadow:none; }
+    .details-toggle { background:none; border:none; color:var(--accent3); font-size:13px; font-weight:600; cursor:pointer; padding:0; display:flex; align-items:center; gap:6px; margin-top:20px; font-family:inherit; transition:color .2s; }
+    .details-toggle:hover { color:var(--cyan); }
+    .details-panel { margin-top:20px; width:100%; animation:slideUp .3s ease; }
+    .form-group { margin-bottom:18px; }
+    .form-group label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:7px; text-transform:uppercase; letter-spacing:0.4px; }
+    .form-control { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:14px; padding:11px 14px; outline:none; transition:border-color .2s,box-shadow .2s; font-family:inherit; }
+    .form-control:focus { border-color:var(--accent); box-shadow:0 0 16px rgba(99,102,241,0.1); }
+    textarea.form-control { resize:vertical; min-height:80px; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .tags-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .tag { padding:6px 14px; border-radius:20px; border:1px solid var(--border); background:var(--surface2); font-size:12px; font-weight:600; cursor:pointer; transition:all .2s; font-family:inherit; }
+    .tag:hover { border-color:var(--accent); background:rgba(99,102,241,0.08); }
+    .tag.selected { border-color:var(--accent); background:rgba(99,102,241,0.15); color:var(--accent3); }
+
+    /* ── Log ── */
+    .log-panel { padding:28px; }
+    .log-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+    .log-header h2 { font-size:18px; font-weight:800; }
+    .log-count { background:var(--surface2); border:1px solid var(--border); padding:4px 14px; border-radius:20px; font-size:12px; color:var(--muted); font-weight:600; }
+    .stats-bar { display:flex; gap:16px; padding:28px 28px 0; }
+    .stat-card { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:16px; transition:all .2s; }
+    .stat-card:hover { border-color:var(--border-glow); }
+    .stat-number { font-size:28px; font-weight:800; background:linear-gradient(135deg,var(--accent),var(--cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .stat-label { font-size:11px; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); margin-top:4px; font-weight:700; }
+    .sighting-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+    .sighting-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; transition:all .25s; }
+    .sighting-card:hover { border-color:var(--accent); box-shadow:0 8px 32px rgba(99,102,241,0.1); transform:translateY(-2px); }
+    .sighting-thumb { width:100%; height:160px; object-fit:cover; display:block; background:var(--surface2); }
+    .sighting-info { padding:16px; }
+    .sighting-car { font-size:15px; font-weight:700; }
+    .sighting-meta { font-size:12px; color:var(--muted); margin-top:6px; display:flex; gap:12px; flex-wrap:wrap; }
+    .sighting-notes { font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5; }
+    .sighting-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:10px; }
+    .sighting-tag { padding:3px 10px; border-radius:12px; font-size:11px; font-weight:600; background:rgba(99,102,241,0.1); color:var(--accent3); border:1px solid rgba(99,102,241,0.15); }
+    .sighting-card .delete-btn { float:right; background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px; transition:color .2s; }
+    .sighting-card .delete-btn:hover { color:var(--red); }
+    .empty-state { text-align:center; padding:100px 32px; color:var(--muted); }
+    .empty-state .icon { font-size:60px; margin-bottom:18px; opacity:0.5; }
+    .empty-state p { font-size:14px; line-height:1.7; }
+
+    /* ── Mobile / iPad responsive ── */
+    @media (max-width: 900px) {
+      .main { flex-direction: column; overflow-y: auto; height: calc(100vh - 73px); }
+      .panel-left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); overflow-y: visible; }
+      .panel-right { overflow-y: visible; }
+      .fact-grid { grid-template-columns: 1fr 1fr; }
+      header { padding: 12px 16px; gap: 10px; flex-wrap: wrap; }
+      .header-divider { display: none; }
+      .tab-bar { margin-left: 0; }
+      .upload-section { padding: 16px; }
+      .identify-btn { margin: 0 16px 16px; }
+      .result-section, .radar-section { padding: 0 16px 16px; }
+      .facts-panel { padding: 20px 16px; }
+      .stats-bar { padding: 16px 16px 0; }
+    }
+    @media (max-width: 500px) {
+      .fact-grid { grid-template-columns: 1fr; }
+      .spec-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      header h1 { font-size: 18px; }
+    }
+
+    .spinner { width:18px; height:18px; border:2px solid rgba(255,255,255,0.2); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .toast { position:fixed; bottom:28px; right:28px; background:linear-gradient(135deg,var(--green),#059669); color:#fff; padding:14px 22px; border-radius:12px; font-size:14px; font-weight:700; box-shadow:0 8px 32px rgba(0,0,0,0.4); transform:translateY(80px); opacity:0; transition:all .35s cubic-bezier(0.34,1.56,0.64,1); z-index:999; }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .hidden { display:none !important; }
+    ::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:transparent; } ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+  </style>
+</head>
+<body>
+
+<!-- API Setup -->
+<div class="api-setup" id="apiSetup" style="display: flex;">
+  <div class="api-setup-card">
+    <h2>Connect to Claude Vision</h2>
+    <p class="desc">Car I.D uses Claude's vision AI to identify vehicles. Your API key is stored locally in your browser only.</p>
+    <label>API Key</label>
+    <div class="api-input-row">
+      <input class="api-input" id="apiKeyInput" type="password" placeholder="sk-ant-api03-…" spellcheck="false">
+      <button class="api-connect-btn" id="apiConnectBtn" onclick="connectApi()">Connect</button>
+    </div>
+    <div class="api-error" id="apiError" style="display: none;"></div>
+    <p class="api-hint">Get your key at <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a> → API Keys</p>
+  </div>
+</div>
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo-glow"></div>
+    <div class="logo">
+      <svg viewBox="0 0 100 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15 42 C15 42 18 28 30 26 C38 24.5 42 22 50 18 C58 14 68 16 74 18 C80 20 88 28 90 34 C91 36 91 42 91 42" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"></path>
+        <path d="M24 42 C24 42 26 34 34 32 C40 30.5 44 28 50 24 C56 20 64 22 70 24 C76 26 82 32 84 36 C85 38 85 42 85 42" fill="rgba(255,255,255,0.12)"></path>
+        <line x1="10" y1="42" x2="95" y2="42" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"></line>
+        <circle cx="28" cy="44" r="7" stroke="white" stroke-width="2.5" fill="none"></circle>
+        <circle cx="28" cy="44" r="3" fill="rgba(255,255,255,0.4)"></circle>
+        <circle cx="76" cy="44" r="7" stroke="white" stroke-width="2.5" fill="none"></circle>
+        <circle cx="76" cy="44" r="3" fill="rgba(255,255,255,0.4)"></circle>
+        <line x1="60" y1="22" x2="60" y2="32" stroke="rgba(255,255,255,0.2)" stroke-width="1"></line>
+        <path d="M40 30 L38 26 L48 22" stroke="rgba(255,255,255,0.15)" stroke-width="1" fill="none"></path>
+      </svg>
+    </div>
+  </div>
+  <h1>CAR I.D</h1>
+  <div class="header-divider"></div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab(&#39;identify&#39;)">Identify</button>
+    <button class="tab" onclick="switchTab(&#39;log&#39;)">Sightings</button>
+  </div>
+  <div class="api-status" id="apiStatusBtn" onclick="showApiSetup()">
+    <div class="api-dot disconnected" id="apiDot"></div>
+    <span id="apiStatusText">No API key</span>
+  </div>
+</header>
+
+<div class="main">
+  <!-- IDENTIFY TAB -->
+  <div id="tab-identify" style="display:flex;width:100%;overflow:hidden;">
+    <div class="panel-left">
+      <div class="upload-section">
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept="image/*" onchange="handleFile(this.files[0])">
+          <div id="uploadPrompt">
+            <div class="upload-icon">📷</div>
+            <h3>Drop a car photo here</h3>
+            <p>or click to browse</p>
+            <div class="hint">JPG, PNG, WEBP, AVIF</div>
+          </div>
+          <div id="imgPreviewWrap" class="img-preview hidden">
+            <img id="imgPreview" src="file:///Users/mattewing/Library/Messages/Attachments/74/04/18CA8F9B-BE05-40FA-938B-38A9530FC95E/car-identifier.html" alt="Car photo">
+            <button class="remove-btn" onclick="clearPhoto(event)">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="identify-btn" id="identifyBtn" onclick="identifyCar()" disabled="">
+        🔍 Identify Vehicle
+      </button>
+
+      <!-- Radar scanning -->
+      <div class="radar-section" id="analyzingSection" style="display:none;">
+        <div class="radar-card">
+          <div class="radar-container">
+            <div class="radar-bg"></div>
+            <div class="radar-ring radar-ring-1"></div>
+            <div class="radar-ring radar-ring-2"></div>
+            <div class="radar-crosshair-h"></div>
+            <div class="radar-crosshair-v"></div>
+            <div class="radar-sweep"></div>
+            <div class="radar-dot radar-dot-1"></div>
+            <div class="radar-dot radar-dot-2"></div>
+            <div class="radar-dot radar-dot-3"></div>
+            <div class="radar-dot radar-dot-4"></div>
+            <div class="radar-center"></div>
+          </div>
+          <div class="radar-label">Scanning Vehicle…</div>
+          <div class="radar-sublabel">Identifying make, model &amp; specs</div>
+          <div class="scan-bar"><div class="fill"></div></div>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div class="result-section" id="errorSection" style="display:none;">
+        <div class="error-card">
+          <h4 id="errorTitle">Scan failed</h4>
+          <p id="errorMsg">Something went wrong.</p>
+        </div>
+      </div>
+
+      <!-- Result card -->
+      <div class="result-section" id="resultSection" style="display:none;">
+        <div class="result-card">
+          <div class="result-header">
+            <span class="label">Vehicle Identified</span>
+            <span class="confidence-badge confidence-high" id="confidenceBadge">—</span>
+          </div>
+          <div class="result-body">
+            <div class="car-make" id="resultMake">—</div>
+            <div class="car-model" id="resultModel">—</div>
+            <div class="spec-grid">
+              <div class="spec-item"><div class="spec-label">Year</div><div class="spec-value" id="resultYear">—</div></div>
+              <div class="spec-item"><div class="spec-label">Body</div><div class="spec-value" id="resultBody">—</div></div>
+              <div class="spec-item"><div class="spec-label">Class</div><div class="spec-value" id="resultClass">—</div></div>
+              <div class="spec-item"><div class="spec-label">Color</div><div class="spec-value" id="resultColor">—</div></div>
+            </div>
+            <div class="notable-features" id="featuresWrap" style="display:none;">
+              <div class="spec-label">Visible Features</div>
+              <div class="feat-text" id="resultFeatures">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right panel: facts + save -->
+    <div class="panel-right">
+      <!-- Facts (shown after identification) -->
+      <div id="factsSection" style="display:none;">
+        <div class="facts-panel">
+          <div class="facts-header">
+            <h2>Vehicle Intel</h2>
+            <span class="badge">AI Research</span>
+          </div>
+          <div class="fact-grid" id="factGrid"></div>
+
+          <div style="margin-top:24px;">
+            <button class="save-btn" id="saveBtn" onclick="saveSighting()" disabled="">
+              ✅ Save Sighting
+            </button>
+            <button class="details-toggle" onclick="toggleDetails()" id="detailsToggle">
+              <span id="detailsArrow">▶</span> Add sighting details (optional)
+            </button>
+            <div id="detailsPanel" class="details-panel" style="display:none;">
+              <div class="form-row">
+                <div class="form-group"><label>Location</label><input class="form-control" id="fieldLocation" type="text" placeholder="e.g. Downtown…"></div>
+                <div class="form-group"><label>Date &amp; Time</label><input class="form-control" id="fieldDate" type="datetime-local"></div>
+              </div>
+              <div class="form-group"><label>Color (auto-filled)</label><input class="form-control" id="fieldColor" type="text" placeholder="e.g. Midnight Blue…"></div>
+              <div class="form-group"><label>Condition</label>
+                <div class="tags-row" id="conditionTags">
+                  <span class="tag" onclick="selectTag(this)">Showroom</span><span class="tag" onclick="selectTag(this)">Excellent</span><span class="tag" onclick="selectTag(this)">Good</span><span class="tag" onclick="selectTag(this)">Fair</span><span class="tag" onclick="selectTag(this)">Project Car</span>
+                </div>
+              </div>
+              <div class="form-group"><label>Modifications</label>
+                <div class="tags-row" id="modTags">
+                  <span class="tag" onclick="toggleTag(this)">Custom Wheels</span><span class="tag" onclick="toggleTag(this)">Lowered</span><span class="tag" onclick="toggleTag(this)">Spoiler</span><span class="tag" onclick="toggleTag(this)">Tinted Windows</span><span class="tag" onclick="toggleTag(this)">Wrap / Paint</span><span class="tag" onclick="toggleTag(this)">Exhaust Mods</span><span class="tag" onclick="toggleTag(this)">Widebody</span>
+                </div>
+              </div>
+              <div class="form-group"><label>Notes</label><textarea class="form-control" id="fieldNotes" placeholder="Anything else…"></textarea></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Placeholder before scan -->
+      <div id="emptyRight" class="form-section">
+        <div style="text-align:center;color:var(--muted);padding-top:80px;">
+          <div style="font-size:48px;margin-bottom:16px;opacity:0.3;">
+            <svg viewBox="0 0 100 60" width="80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15 42 C15 42 18 28 30 26 C38 24.5 42 22 50 18 C58 14 68 16 74 18 C80 20 88 28 90 34 C91 36 91 42 91 42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"></path>
+              <circle cx="28" cy="44" r="6" stroke="currentColor" stroke-width="2" fill="none"></circle>
+              <circle cx="76" cy="44" r="6" stroke="currentColor" stroke-width="2" fill="none"></circle>
+              <line x1="10" y1="42" x2="95" y2="42" stroke="currentColor" stroke-width="1" opacity="0.5"></line>
+            </svg>
+          </div>
+          <p style="font-size:14px;">Upload a photo &amp; scan to see<br>vehicle intel and facts</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG TAB -->
+  <div id="tab-log" class="hidden" style="width:100%;overflow-y:auto;">
+    <div class="stats-bar" id="statsBar"></div>
+    <div class="log-panel">
+      <div class="log-header">
+        <h2>Sightings Log</h2>
+        <span class="log-count" id="logCount">0 sightings</span>
+      </div>
+      <div id="sightingGrid" class="sighting-grid"></div>
+      <div id="emptyState" class="empty-state">
+        <div class="icon">🔭</div>
+        <p>No sightings yet.<br>Identify a car and save your first sighting!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let apiKey='', currentPhotoB64=null, currentPhotoType=null, currentResult=null, currentFacts=null;
+let sightings=[], selectedCondition=null, selectedMods=[];
+try { apiKey=localStorage.getItem('car_id_api_key')||''; sightings=JSON.parse(localStorage.getItem('car_sightings')||'[]'); } catch(e){}
+
+function showApiSetup(){ document.getElementById('apiSetup').style.display='flex'; document.getElementById('apiKeyInput').value=apiKey; document.getElementById('apiError').style.display='none'; }
+function hideApiSetup(){ document.getElementById('apiSetup').style.display='none'; }
+
+async function connectApi(){
+  const key=document.getElementById('apiKeyInput').value.trim(); if(!key) return;
+  const btn=document.getElementById('apiConnectBtn'); btn.disabled=true; btn.textContent='Testing…';
+  document.getElementById('apiError').style.display='none';
+  try {
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:10,messages:[{role:'user',content:'Say OK'}]})});
+    if(!r.ok){const e=await r.json();throw new Error(e.error?.message||`HTTP ${r.status}`);}
+    apiKey=key; try{localStorage.setItem('car_id_api_key',key);}catch(e){} updateApiStatus(true); hideApiSetup(); showToast('Connected to Claude Vision');
+  } catch(e){ const el=document.getElementById('apiError'); el.textContent='Failed: '+e.message; el.style.display='block'; }
+  btn.disabled=false; btn.textContent='Connect';
+}
+function updateApiStatus(c){ document.getElementById('apiDot').className='api-dot '+(c?'connected':'disconnected'); document.getElementById('apiStatusText').textContent=c?'Connected':'No API key'; }
+
+function switchTab(tab){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); event.target.classList.add('active'); document.getElementById('tab-identify').style.display=tab==='identify'?'flex':'none'; document.getElementById('tab-log').classList.toggle('hidden',tab!=='log'); if(tab==='log')renderLog(); }
+
+const uploadZone=document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover',e=>{e.preventDefault();uploadZone.classList.add('drag-over');});
+uploadZone.addEventListener('dragleave',()=>uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop',e=>{e.preventDefault();uploadZone.classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))handleFile(f);});
+
+function handleFile(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const dataUrl=e.target.result;
+    const img=new Image();
+    img.onload=()=>{
+      const MAX=1500; let w=img.naturalWidth,h=img.naturalHeight;
+      if(w>MAX||h>MAX){const s=MAX/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s);}
+      const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      currentPhotoB64=c.toDataURL('image/jpeg',0.85).split(',')[1]; currentPhotoType='image/jpeg';
+      document.getElementById('imgPreview').src=dataUrl;
+      document.getElementById('uploadPrompt').classList.add('hidden');
+      document.getElementById('imgPreviewWrap').classList.remove('hidden');
+      document.getElementById('identifyBtn').disabled=false;
+      document.getElementById('analyzingSection').style.display='none';
+      document.getElementById('resultSection').style.display='none';
+      document.getElementById('errorSection').style.display='none';
+      document.getElementById('factsSection').style.display='none';
+      document.getElementById('emptyRight').style.display='flex';
+      currentResult=null; currentFacts=null;
+      document.getElementById('saveBtn').disabled=true;
+    };
+    img.src=dataUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearPhoto(e){
+  e.stopPropagation(); currentPhotoB64=null; currentPhotoType=null; currentResult=null; currentFacts=null;
+  document.getElementById('fileInput').value='';
+  document.getElementById('imgPreview').src='';
+  document.getElementById('uploadPrompt').classList.remove('hidden');
+  document.getElementById('imgPreviewWrap').classList.add('hidden');
+  document.getElementById('identifyBtn').disabled=true;
+  document.getElementById('identifyBtn').innerHTML='🔍 Identify Vehicle';
+  document.getElementById('analyzingSection').style.display='none';
+  document.getElementById('resultSection').style.display='none';
+  document.getElementById('errorSection').style.display='none';
+  document.getElementById('factsSection').style.display='none';
+  document.getElementById('emptyRight').style.display='flex';
+  document.getElementById('saveBtn').disabled=true;
+}
+
+async function identifyCar(){
+  if(!currentPhotoB64)return; if(!apiKey){showApiSetup();return;}
+  document.getElementById('identifyBtn').disabled=true;
+  document.getElementById('identifyBtn').innerHTML='<div class="spinner"></div> Scanning…';
+  document.getElementById('resultSection').style.display='none';
+  document.getElementById('errorSection').style.display='none';
+  document.getElementById('factsSection').style.display='none';
+  document.getElementById('emptyRight').style.display='none';
+  document.getElementById('analyzingSection').style.display='block';
+
+  const prompt = `Identify this vehicle. Return ONLY a JSON object (no markdown, no backticks) with these exact fields:
+{
+  "make":"manufacturer",
+  "model":"model with trim/variant",
+  "year_estimate":"year or range",
+  "body_type":"sedan/coupe/SUV/truck/hatchback/wagon/convertible/van",
+  "vehicle_class":"e.g. Muscle Car, Sports Car, Luxury Sedan",
+  "country_of_origin":"e.g. American, German, Japanese",
+  "color":"specific car color name",
+  "confidence_percent":90,
+  "notable_features":"comma-separated visible features",
+  "factory_location":"where this model is manufactured/assembled",
+  "horsepower":"estimated HP for this model/trim, e.g. 485 hp",
+  "zero_to_sixty":"0-60 mph time, e.g. 4.3 seconds",
+  "top_speed":"estimated top speed, e.g. 182 mph",
+  "engine":"engine specs, e.g. 6.4L V8 HEMI",
+  "msrp":"approximate MSRP when new, e.g. $45,000",
+  "production_numbers":"if limited/special, how many were made. If common, say 'Mass produced'",
+  "rarity":"common, uncommon, or rare",
+  "fun_fact":"one interesting or surprising fact about this car",
+  "famous_owners":"notable people known to own this model, or 'N/A' if unknown"
+}
+Be specific. Read any badges or emblems visible. Confidence = certainty about make/model.`;
+
+  try {
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':apiKey,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2048,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:currentPhotoType,data:currentPhotoB64}},{type:'text',text:prompt}]}]})});
+    if(!r.ok){const e=await r.json();throw new Error(e.error?.message||`HTTP ${r.status}`);}
+    const data=await r.json(); const text=data.content[0].text.trim();
+    let json; try{json=JSON.parse(text);}catch{const m=text.match(/\{[\s\S]*\}/);if(m)json=JSON.parse(m[0]);else throw new Error('Could not parse response');}
+
+    currentResult=json; currentFacts=json;
+    document.getElementById('resultMake').textContent=json.make||'—';
+    document.getElementById('resultModel').textContent=json.model||'—';
+    document.getElementById('resultYear').textContent=json.year_estimate||'—';
+    document.getElementById('resultBody').textContent=json.body_type||'—';
+    document.getElementById('resultClass').textContent=json.vehicle_class||'—';
+    document.getElementById('resultColor').textContent=json.color||'—';
+
+    const conf=json.confidence_percent||0;
+    const badge=document.getElementById('confidenceBadge');
+    badge.textContent=conf+'% match';
+    badge.className='confidence-badge '+(conf>=85?'confidence-high':'confidence-med');
+
+    if(json.notable_features){document.getElementById('resultFeatures').textContent=json.notable_features;document.getElementById('featuresWrap').style.display='block';}
+    else{document.getElementById('featuresWrap').style.display='none';}
+
+    const colField=document.getElementById('fieldColor'); if(json.color&&colField)colField.value=json.color;
+
+    // Build facts panel
+    renderFacts(json);
+
+    document.getElementById('analyzingSection').style.display='none';
+    document.getElementById('resultSection').style.display='block';
+    document.getElementById('factsSection').style.display='block';
+    document.getElementById('saveBtn').disabled=false;
+    document.getElementById('identifyBtn').innerHTML='🔄 Re-scan';
+
+    const now=new Date(); now.setMinutes(now.getMinutes()-now.getTimezoneOffset());
+    const dtF=document.getElementById('fieldDate'); if(dtF)dtF.value=now.toISOString().slice(0,16);
+  } catch(e){
+    document.getElementById('analyzingSection').style.display='none';
+    document.getElementById('emptyRight').style.display='flex';
+    document.getElementById('errorTitle').textContent='Scan failed';
+    document.getElementById('errorMsg').textContent=e.message;
+    document.getElementById('errorSection').style.display='block';
+    document.getElementById('identifyBtn').innerHTML='🔍 Try Again';
+  }
+  document.getElementById('identifyBtn').disabled=false;
+}
+
+function renderFacts(j){
+  const rarityClass = j.rarity==='rare'?'rarity-rare':j.rarity==='uncommon'?'rarity-uncommon':'rarity-common';
+  const rarityWidth = j.rarity==='rare'?'25%':j.rarity==='uncommon'?'55%':'90%';
+  const grid=document.getElementById('factGrid');
+  grid.innerHTML = `
+    <div class="fact-card"><div class="fact-icon">⚡</div><div class="fact-label">Horsepower</div><div class="fact-value highlight">${j.horsepower||'—'}</div></div>
+    <div class="fact-card"><div class="fact-icon">🏁</div><div class="fact-label">0-60 MPH</div><div class="fact-value highlight">${j.zero_to_sixty||'—'}</div></div>
+    <div class="fact-card"><div class="fact-icon">💨</div><div class="fact-label">Top Speed</div><div class="fact-value">${j.top_speed||'—'}</div></div>
+    <div class="fact-card"><div class="fact-icon">🔧</div><div class="fact-label">Engine</div><div class="fact-value">${j.engine||'—'}</div></div>
+    <div class="fact-card"><div class="fact-icon">🏭</div><div class="fact-label">Built In</div><div class="fact-value">${j.factory_location||'—'}</div></div>
+    <div class="fact-card"><div class="fact-icon">💰</div><div class="fact-label">MSRP</div><div class="fact-value">${j.msrp||'—'}</div></div>
+    <div class="fact-card"><div class="fact-icon">🏷️</div><div class="fact-label">Rarity</div><div class="fact-value">${(j.rarity||'—').charAt(0).toUpperCase()+(j.rarity||'').slice(1)}</div>
+      <div class="rarity-bar"><div class="fill ${rarityClass}" style="width:${rarityWidth}"></div></div>
+      ${j.production_numbers&&j.production_numbers!=='Mass produced'?`<div class="fact-desc">${j.production_numbers}</div>`:''}
+    </div>
+    <div class="fact-card"><div class="fact-icon">🌟</div><div class="fact-label">Famous Owners</div><div class="fact-value">${j.famous_owners||'—'}</div></div>
+    <div class="fact-card full-width"><div class="fact-icon">💡</div><div class="fact-label">Fun Fact</div><div class="fact-desc" style="color:var(--text);font-size:14px;margin-top:2px;">${j.fun_fact||'—'}</div></div>
+  `;
+}
+
+function toggleDetails(){ const p=document.getElementById('detailsPanel'),a=document.getElementById('detailsArrow'); if(p.style.display==='none'){p.style.display='block';a.textContent='▼';}else{p.style.display='none';a.textContent='▶';} }
+function selectTag(el){ document.querySelectorAll('#conditionTags .tag').forEach(t=>t.classList.remove('selected')); el.classList.add('selected'); selectedCondition=el.textContent; }
+function toggleTag(el){ el.classList.toggle('selected'); const m=el.textContent; if(el.classList.contains('selected')){if(!selectedMods.includes(m))selectedMods.push(m);}else{selectedMods=selectedMods.filter(x=>x!==m);} }
+
+function saveSighting(){
+  if(!currentResult)return;
+  const loc=document.getElementById('fieldLocation'),dt=document.getElementById('fieldDate'),col=document.getElementById('fieldColor'),notes=document.getElementById('fieldNotes');
+  const s={id:Date.now(),car:currentResult,photo:document.getElementById('imgPreview').src,location:(loc&&loc.value)||'',date:(dt&&dt.value)||new Date().toISOString().slice(0,16),color:(col&&col.value)||currentResult.color||'',condition:selectedCondition,mods:[...selectedMods],notes:(notes&&notes.value)||'',savedAt:new Date().toISOString()};
+  sightings.unshift(s); try{localStorage.setItem('car_sightings',JSON.stringify(sightings));}catch(e){} updateLogCount(); showToast('Sighting saved!');
+  clearPhoto(new Event(''));
+  if(loc)loc.value='';if(dt)dt.value='';if(col)col.value='';if(notes)notes.value='';
+  document.querySelectorAll('.tag.selected').forEach(t=>t.classList.remove('selected'));
+  selectedCondition=null;selectedMods=[];
+  const dp=document.getElementById('detailsPanel'),da=document.getElementById('detailsArrow');
+  if(dp)dp.style.display='none';if(da)da.textContent='▶';
+}
+
+function renderLog(){
+  const grid=document.getElementById('sightingGrid'),empty=document.getElementById('emptyState'); updateLogCount(); renderStats();
+  if(sightings.length===0){grid.innerHTML='';empty.style.display='block';return;} empty.style.display='none';
+  grid.innerHTML=sightings.map(s=>{const n=(s.car.make||'')+' '+(s.car.model||'');return`<div class="sighting-card">${s.photo?`<img class="sighting-thumb" src="${s.photo}">`:'<div class="sighting-thumb-placeholder" style="display:flex;align-items:center;justify-content:center;font-size:40px;">🚗</div>'}<div class="sighting-info"><div style="display:flex;justify-content:space-between"><div class="sighting-car">${n}</div><button class="delete-btn" onclick="deleteSighting(${s.id})">🗑</button></div><div class="sighting-meta">${s.location?`<span>📍 ${s.location}</span>`:''}${s.date?`<span>📅 ${formatDate(s.date)}</span>`:''}${s.color?`<span>🎨 ${s.color}</span>`:''}</div>${s.notes?`<div class="sighting-notes">${s.notes}</div>`:''}${s.mods?.length?`<div class="sighting-tags">${s.mods.map(m=>`<span class="sighting-tag">${m}</span>`).join('')}</div>`:''}</div></div>`;}).join('');
+}
+function renderStats(){ const b=document.getElementById('statsBar'); if(!sightings.length){b.innerHTML='';return;} const makes=new Set(sightings.map(s=>s.car.make)),cls=new Set(sightings.map(s=>s.car.vehicle_class)); b.innerHTML=`<div class="stat-card"><div class="stat-number">${sightings.length}</div><div class="stat-label">Total</div></div><div class="stat-card"><div class="stat-number">${makes.size}</div><div class="stat-label">Makes</div></div><div class="stat-card"><div class="stat-number">${cls.size}</div><div class="stat-label">Classes</div></div>`; }
+function deleteSighting(id){ sightings=sightings.filter(s=>s.id!==id); try{localStorage.setItem('car_sightings',JSON.stringify(sightings));}catch(e){} renderLog(); }
+function formatDate(dt){ if(!dt)return''; return new Date(dt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function updateLogCount(){ const el=document.getElementById('logCount'); if(el)el.textContent=sightings.length+(sightings.length===1?' sighting':' sightings'); }
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+
+updateLogCount();
+if(apiKey){updateApiStatus(true);}else{showApiSetup();}
+
+// Register service worker for PWA
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+
+
+</body></html>
